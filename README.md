@@ -116,8 +116,21 @@ python -m examples.qft_period_finding
 
 ## Testing
 ```
-pip install numpy pytest
+pip install -r requirements.txt
 pytest
 ```
 
+Qiskit is only used in the tests, as an independent reference. The simulator itself does not depend on it. Without Qiskit installed, the Qiskit comparison tests are skipped and the rest still run.
+
 The tests include checks against independent computations: gate application on 10 qubits is compared to the tensor product of single-qubit states, and controlled gates are compared to full matrices built from projectors for every control/target pair. Grover's algorithm has tests for the oracle and the diffuser, the success probability with one or several solutions, overshooting with too many iterations, and invalid input. The QFT and inverse QFT are compared to the full DFT matrix and its inverse for 1 to 4 qubits, and tested for undoing each other, running on part of a register, qubit order, and invalid input.
+
+### Comparison with Qiskit
+`tests/test_compare_qiskit.py` runs the same circuits on qsim and on Qiskit and checks that the final state vectors match, including phase:
+
+- **Gate matrices:** H, X, Y, Z, S, T, and P, Rx, Ry, Rz at several angles.
+- **Random Qiskit circuits:** 180 seeded circuits from Qiskit's `random_circuit` (1–6 qubits, depth 1, 5 and 15). Each is transpiled to gates qsim supports.
+- **Random qsim-gate circuits:** 100 seeded circuits of 1 to 7 qubits, built only from qsim's own gates (single-qubit gates, CNOT, CZ, controlled phase, Toffoli, multi-controlled X, SWAP), with no transpiling.
+- **QFT:** `qft` and `inverse_qft` compared as full matrices with Qiskit's `QFTGate`, for 1 to 5 qubits.
+- **Sampling:** measurement counts from `sample` compared with Qiskit's exact probabilities.
+
+A helper, `to_qsim`, translates a Qiskit circuit into a qsim circuit. It handles any single-qubit gate, any single-qubit gate with controls, and SWAP. Each random case has a test id such as `n3-d5-s7` (qubits, depth, seed), so a failing circuit can be rebuilt exactly.
