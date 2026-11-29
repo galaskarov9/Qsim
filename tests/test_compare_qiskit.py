@@ -1,4 +1,3 @@
-"""Compare qsim against Qiskit on fixed gates, random circuits, the QFT and sampling."""
 import numpy as np
 import pytest
 
@@ -17,8 +16,7 @@ from qsim.state_vector import StateVector
 from qsim.gates import H, X, Y, Z, S, T, P, Rx, Ry, Rz
 from qsim.algorithms.qft import qft, inverse_qft
 
-# Gates that qsim can run: any 1-qubit gate, any controlled 1-qubit gate, and SWAP.
-# CU is left out because its extra phase gamma is not part of its base gate.
+
 BASIS = ["h", "x", "y", "z", "s", "sdg", "t", "tdg", "sx", "p", "rx", "ry", "rz", "u",
          "cx", "cy", "cz", "ch", "cp", "crx", "cry", "crz", "ccx", "swap"]
 
@@ -55,7 +53,6 @@ def random_basis_circuit(num_qubits, depth, seed):
     return transpile(qc, basis_gates=BASIS, optimization_level=0, seed_transpiler=seed)
 
 
-# --- fixed gates -------------------------------------------------------------
 
 ANGLES = [0.0, 0.3, np.pi / 2, -1.7, np.pi]
 SINGLE_QUBIT_CASES = (
@@ -74,7 +71,6 @@ def test_single_qubit_gates_match_qiskit(name, qsim_gate, qiskit_gate):
     assert np.allclose(qsim_gate, Operator(qiskit_gate).data)
 
 
-# --- random circuits from Qiskit -----------------------------------------------
 
 RANDOM_CASES = [(n, d, s) for n in range(1, 7) for d in (1, 5, 15) for s in range(10)]
 
@@ -85,7 +81,6 @@ def test_random_circuit_matches_qiskit(num_qubits, depth, seed):
     assert_same_state(random_basis_circuit(num_qubits, depth, seed))
 
 
-# --- random circuits from qsim's own gate set, no transpile --------------------
 
 def random_native_circuit(num_qubits, num_gates, seed):
     rng = np.random.default_rng(seed)
@@ -128,7 +123,6 @@ def test_random_native_circuit_matches_qiskit(num_qubits, seed):
     assert_same_state(random_native_circuit(num_qubits, 40, seed))
 
 
-# --- quantum Fourier transform ---------------------------------------------------
 
 def qsim_unitary(num_qubits, build):
     """Full matrix of a qsim circuit: column k is the circuit applied to |k>."""
@@ -157,7 +151,6 @@ def test_inverse_qft_matches_qiskit(num_qubits):
     assert np.allclose(actual, Operator(QFTGate(num_qubits).inverse()).data)
 
 
-# --- sampling ----------------------------------------------------------------
 
 @pytest.mark.parametrize("num_qubits, depth, seed", [(2, 5, 0), (3, 5, 1), (4, 10, 2), (5, 10, 3)])
 def test_sampling_matches_qiskit_probabilities(num_qubits, depth, seed):
