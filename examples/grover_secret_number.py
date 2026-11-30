@@ -1,5 +1,6 @@
 import numpy as np
 from qsim.algorithms.grover import grover
+from examples.plotting import plot_counts
 
 secret_number = 11
 n = 4
@@ -33,3 +34,7 @@ print(f"Most likely result: {most_likely:0{n}b} ({most_likely}) "
       f"with probability {probabilities[most_likely]:.4f}")
 print(f"Classical search: about {N // 2} checks on average | "
       f"Grover: {k} oracle queries")
+
+path = plot_counts(probabilities, f"Grover's search for {secret_number} after {k} iterations",
+                   "grover_secret_number.png", ylabel="Probability")
+print(f"Chart saved to {path}")

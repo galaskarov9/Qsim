@@ -3,6 +3,7 @@ import numpy as np
 from qsim.algorithms.qft import qft
 from qsim.state_vector import StateVector
 from qsim.QuantumCircuit import QuantumCircuit
+from examples.plotting import plot_side_by_side
 
 def periodic_state(n, r, offset):
     N = 2 ** n
@@ -33,6 +34,7 @@ def format_counts(counts):
 n = 4
 r = 4
 offsets = [0, 1, 2]
+chart_offset = 1
 qubits = [0, 1, 2, 3]
 rng = np.random.default_rng(seed=42)
 
@@ -54,6 +56,13 @@ for offset in offsets:
     print(f"Offset {offset}:")
     print(f"  Without QFT: {format_counts(to_int_counts(empty_sample))}")
     print(f"  With QFT:    {format_counts(to_int_counts(qft_sample))}")
+    if offset == chart_offset:
+        chart_path = plot_side_by_side(
+            (to_int_counts(empty_sample), f"Without QFT: period {r}, offset {offset}"),
+            (to_int_counts(qft_sample), f"With QFT: peaks at multiples of N / r = {N // r}"),
+            "qft_period_finding.png",
+            xlabels=range(N),
+        )
 
 runs = 1000
 empty_totals = {}
@@ -97,3 +106,5 @@ for shots in [1, 2, 3, 5, 10]:
     status = "unknown" if estimate is None else ("correct" if estimate == r else "wrong")
     print(f"{shots:>2} measurements {str(first):<40} -> r = {estimate} ({status})")
 print(f"True period: r = {r}")
+print()
+print(f"Chart for offset {chart_offset} saved to {chart_path}")
