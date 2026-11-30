@@ -1,5 +1,7 @@
 # qsim — a quantum computer simulator
 
+[![tests](https://github.com/galaskarov9/Qsim/actions/workflows/tests.yml/badge.svg)](https://github.com/galaskarov9/Qsim/actions/workflows/tests.yml)
+
 A state-vector quantum computer simulator written in Python with NumPy, built without any quantum computing libraries.
 
 ## Features
