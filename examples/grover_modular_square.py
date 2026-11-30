@@ -1,5 +1,6 @@
 import numpy as np
 from qsim.algorithms.grover import grover
+from examples.plotting import plot_counts
 
 n = 4
 N = 2 ** n
@@ -34,3 +35,7 @@ for x in range(N):
         print(f"  {x:0{n}b} ({x}) with probability {probabilities[x]:.4f}")
 print(f"Classical search: about {(N + 1) / (M + 1):.1f} checks on average | "
       f"Grover: {k} oracle queries")
+
+path = plot_counts(probabilities, f"Grover's search for x² mod 16 = 9 after {k} iteration{'' if k == 1 else 's'}",
+                   "grover_modular_square.png", ylabel="Probability")
+print(f"Chart saved to {path}")
