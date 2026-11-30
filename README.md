@@ -52,6 +52,14 @@ print(sv.probabilities().round(3))
 # [0.008 0.008 0.008 0.008 0.008 0.945 0.008 0.008]
 ```
 
+Searching for one secret number among 16 (`examples/grover_secret_number.py`): after 3 iterations, the answer 11 has probability 0.96.
+
+![Grover's search for 11: one tall bar at 11](docs/images/grover_secret_number.png)
+
+With several solutions (`examples/grover_modular_square.py`): the four values of x with x² mod 16 = 9 share all the probability after a single iteration.
+
+![Grover's search for x² mod 16 = 9: four equal bars at 3, 5, 11 and 13](docs/images/grover_modular_square.png)
+
 ## Quantum Fourier transform
 `qft(circuit, qubits_list)` adds the gates of the quantum Fourier transform to a circuit, acting on the qubits in `qubits_list`. `inverse_qft(circuit, qubits_list)` adds the gates of its inverse.
 
@@ -80,6 +88,10 @@ print(c.apply_circuit().probabilities().round(3))
 # [0. 1. 0. 0. 0. 0. 0. 0.]
 ```
 
+Period finding (`examples/qft_period_finding.py`): a state with period r = 4 and offset 1 is sampled 1000 times before and after the QFT. Before the QFT, the results depend on the offset (1, 5, 9, 13). After it, the peaks sit at multiples of N / r = 4 (0, 4, 8, 12), whatever the offset.
+
+![Sampled results of a period-4 state without the QFT (peaks at 1, 5, 9, 13) and with the QFT (peaks at 0, 4, 8, 12)](docs/images/qft_period_finding.png)
+
 ## Project structure
 ```
 qsim/
@@ -92,10 +104,11 @@ qsim/
     oracles.py         phase oracle built from a boolean function
     qft.py             quantum Fourier transform and its inverse
 tests/                 unit tests
-examples/              runnable demonstrations
+examples/              runnable demonstrations (plotting.py: chart helper)
+docs/images/           charts saved by the examples
 ```
 ## Examples
-Run from the project root:
+Install the development dependencies (`pip install -r requirements.txt`, which includes matplotlib for the charts), then run from the project root:
 ```
 python -m examples.build_circuit
 python -m examples.measure_single_qubit
@@ -115,6 +128,8 @@ python -m examples.qft_period_finding
 | grover_secret_number | Grover's search for one secret number among 16: after 3 iterations it is measured with probability ≈ 0.96 |
 | grover_modular_square | Grover's search with several solutions: the 4 values of x with x² mod 16 = 9, found with certainty after 1 iteration |
 | qft_period_finding | The QFT turns a periodic state with period 4 into peaks at multiples of 16/4, whatever the offset, and the period is recovered from a few measurements |
+
+The measure_state_vector, sampling, grover and qft_period_finding examples also save a bar chart of their results to `docs/images/`, using the helper in `examples/plotting.py`.
 
 ## Testing
 ```
